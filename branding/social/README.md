@@ -2,7 +2,7 @@
 
 One 1280 × 640 image per repository, to upload by hand (GitHub has no API for it): `https://github.com/boreale-labs/<repository>/settings`, then **Social preview** and **Edit**.
 
-The images come from the brand kit in `boreale-labs/boreale` (`branding/<product>/social-preview.svg`); `boreale-site` and `.github` are drawn from the same template here (`dot-github` is `.github`, a dot-file name being awkward to upload).
+The images come from the brand kit in `boreale-labs/boreale` (`branding/<product>/social-preview.svg`); `boreale-site` is drawn from the same template here, and `.github` (the organization profile) is a card of its own with the organization avatar (`dot-github` is `.github`, a dot-file name being awkward to upload).
 
 | Repository | File |
 |---|---|
