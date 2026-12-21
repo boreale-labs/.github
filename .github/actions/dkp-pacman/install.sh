@@ -1,45 +1,46 @@
 #!/bin/sh
-# Installs or updates $DKP_PACKAGES with dkp-pacman, tolerating pkg.devkitpro.org's
-# 403s (see action.yml). Writes synced=true to $GITHUB_OUTPUT after a live sync.
+# Runs $DKP_RUN, or installs or updates $DKP_PACKAGES, with dkp-pacman
+# tolerating pkg.devkitpro.org's 403s (see action.yml). Writes synced=true to
+# $GITHUB_OUTPUT after a live sync.
+#
+# Both modes go through wrap.sh, put first on PATH as "dkp-pacman": every call
+# that syncs or downloads is retried, and a sync that keeps failing is redone
+# offline from the cached database.
 set -u
 
-pkgs=${DKP_PACKAGES:?DKP_PACKAGES is empty}
-tries=${DKP_TRIES:-6}
 out=${GITHUB_OUTPUT:-/dev/null}
-sync_dir=/opt/devkitpro/pacman/var/lib/pacman/sync
+here=$(cd "$(dirname "$0")" && pwd)
+real=$(command -v dkp-pacman) || { echo "::error::dkp-pacman not found: run this step in a devkitPro image"; exit 1; }
 
-i=1
-while [ "$i" -le "$tries" ]; do
+work=$(mktemp -d)
+mkdir "$work/bin"
+cp "$here/wrap.sh" "$work/bin/dkp-pacman"
+chmod +x "$work/bin/dkp-pacman"
+export DKP_REAL="$real" DKP_FLAG="$work/synced" PATH="$work/bin:$PATH"
+
+status=0
+if [ -n "${DKP_RUN:-}" ]; then
+    sh -c "$DKP_RUN" || status=$?
+elif [ -n "${DKP_PACKAGES:-}" ]; then
     # shellcheck disable=SC2086 # the package list is split on purpose
-    if dkp-pacman -Sy --noconfirm --needed $pkgs; then
-        echo "synced=true" >> "$out"
-        exit 0
+    dkp-pacman -Sy --noconfirm --needed $DKP_PACKAGES || status=$?
+    if [ "$status" -ne 0 ]; then
+        # No live sync and nothing cached: fine if the image has them already.
+        missing=""
+        for p in $DKP_PACKAGES; do
+            dkp-pacman -Q "$p" > /dev/null 2>&1 || missing="$missing $p"
+        done
+        if [ -z "$missing" ]; then
+            echo "::warning::all of ($DKP_PACKAGES) are installed already, but possibly not at the latest version"
+            status=0
+        else
+            echo "::error::cannot install${missing}: pkg.devkitpro.org answers 403 and nothing usable is cached"
+        fi
     fi
-    [ "$i" -eq "$tries" ] && break
-    jitter=$(( $(od -An -N1 -tu1 /dev/urandom | tr -d ' ') % 15 ))
-    wait=$(( i * 15 + jitter ))
-    echo "::warning::dkp-pacman sync failed (try $i of $tries), waiting ${wait}s"
-    sleep "$wait"
-    i=$(( i + 1 ))
-done
-
-echo "synced=false" >> "$out"
-echo "::warning::pkg.devkitpro.org is unreachable: falling back to what is installed or cached"
-
-missing=""
-for p in $pkgs; do
-    dkp-pacman -Q "$p" > /dev/null 2>&1 || missing="$missing $p"
-done
-if [ -z "$missing" ]; then
-    echo "::warning::all of ($pkgs) are installed already, but possibly not at the latest version"
-    exit 0
+else
+    echo "::error::dkp-pacman: give packages or run"
+    exit 1
 fi
 
-if ls "$sync_dir"/*.db > /dev/null 2>&1; then
-    echo "Installing${missing} from the cached sync database and packages"
-    # shellcheck disable=SC2086
-    dkp-pacman -S --noconfirm --needed $missing && exit 0
-fi
-
-echo "::error::cannot install${missing}: pkg.devkitpro.org answers 403 and nothing usable is cached"
-exit 1
+[ -e "$work/synced" ] && echo "synced=true" >> "$out" || echo "synced=false" >> "$out"
+exit "$status"

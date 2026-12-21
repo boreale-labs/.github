@@ -1,13 +1,20 @@
 name: dkp-pacman
 description: >-
-  Install or update devkitPro packages with dkp-pacman without depending on a
-  live sync: retries with backoff, and falls back to the packages already
-  installed or to the sync database and packages cached by an earlier run
-  (pkg.devkitpro.org answers 403 to CI runners from time to time).
+  Install or update devkitPro packages with dkp-pacman, or run a command that
+  calls dkp-pacman itself, without depending on a live sync: retries with
+  backoff, and falls back to the packages already installed or to the sync
+  database and packages cached by an earlier run (pkg.devkitpro.org answers 403
+  to CI runners from time to time).
 inputs:
   packages:
     description: Space-separated packages to install or update (for example "devkitA64 switch-mbedtls").
-    required: true
+    default: ""
+  run:
+    description: >-
+      A shell command to run instead of installing packages. Every dkp-pacman
+      call it makes (an install script included) gets the same retries and the
+      same offline fallback.
+    default: ""
   tries:
     description: Number of sync attempts before the fallback.
     default: "6"
@@ -17,19 +24,22 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Find the pacman database and cache folders
+      id: paths
+      shell: sh
+      run: sh "$GITHUB_ACTION_PATH/paths.sh"
     - name: Restore the pacman sync database and packages
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          /opt/devkitpro/pacman/var/lib/pacman/sync
-          /opt/devkitpro/pacman/var/cache/pacman/pkg
+        path: ${{ steps.paths.outputs.paths }}
         key: dkp-${{ inputs.key }}-${{ github.run_id }}
         restore-keys: dkp-${{ inputs.key }}-
-    - name: Install ${{ inputs.packages }}
+    - name: dkp-pacman
       id: install
       shell: sh
       env:
         DKP_PACKAGES: ${{ inputs.packages }}
+        DKP_RUN: ${{ inputs.run }}
         DKP_TRIES: ${{ inputs.tries }}
       run: sh "$GITHUB_ACTION_PATH/install.sh"
     # Only the default branch writes the cache: pull requests read it.
@@ -37,7 +47,5 @@ runs:
       if: steps.install.outputs.synced == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          /opt/devkitpro/pacman/var/lib/pacman/sync
-          /opt/devkitpro/pacman/var/cache/pacman/pkg
+        path: ${{ steps.paths.outputs.paths }}
         key: dkp-${{ inputs.key }}-${{ github.run_id }}
