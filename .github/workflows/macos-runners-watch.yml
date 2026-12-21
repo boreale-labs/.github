@@ -1,0 +1,52 @@
+# Tells when GitHub's macOS runners are back. The macOS CI jobs of the
+# organisation are suspended behind the MACOS_CI variable while they are short
+# (Aurore, glfw, lantern-sdk, lantern-bridge). Every 6 hours a two-minute job
+# asks for a macOS runner. While there is none, the run waits in the queue and
+# the next one replaces it (concurrency below), ending cancelled. The first run
+# that gets a machine after a run that did not succeed fails on purpose, so
+# that GitHub sends its failed-run notification: that mail is the signal to
+# set MACOS_CI to `on` as an organisation variable.
+# Delete this file once the macOS jobs are back for good.
+name: macos-runners-watch
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: macos-runners-watch
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - name: A macOS runner answered
+        run: sw_vers
+
+  announce:
+    needs: probe
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Say so once, when the runners come back
+        run: |
+          # Conclusion of the last finished run before this one
+          previous=$(gh api "repos/$REPO/actions/workflows/macos-runners-watch.yml/runs?status=completed&per_page=10" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | .[0].conclusion // \"none\"")
+          echo "previous run: $previous"
+          if [ "$previous" = success ]; then
+            echo "The macOS runners were already back at the last run."
+            exit 0
+          fi
+          echo "::error title=macOS runners are back::A macOS runner answered (previous run: $previous). Set the MACOS_CI variable to 'on' at the organisation level to run the macOS and iOS jobs again."
+          exit 1
