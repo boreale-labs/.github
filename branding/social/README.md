@@ -6,7 +6,7 @@ The images come from the brand kit in `boreale-labs/boreale` (`branding/<product
 
 | Repository | File |
 |---|---|
-| PlayGuard, PlayShelf, Aurore, Atlas | `PlayGuard.png`, `PlayShelf.png`, `Aurore.png`, `Atlas.png` |
+| PlayGuard, Pulka, Aurore, Atlas | `PlayGuard.png`, `Pulka.png`, `Aurore.png`, `Atlas.png` |
 | boreale, boreale-site | `boreale.png`, `boreale-site.png` |
 | boreale-kit, boreale-link, boreale-ha | `boreale-kit.png`, `boreale-link.png`, `boreale-ha.png` |
 | lantern, lantern-bridge, lantern-sdk | `lantern.png`, `lantern-bridge.png`, `lantern-sdk.png` |

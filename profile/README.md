@@ -8,7 +8,7 @@
 
 [**boreale.dev**](https://boreale.dev/?utm_source=github&utm_medium=readme) ·
 [**PlayGuard**](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**PlayShelf**](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) ·
+[**Pulka**](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) ·
 [**Atlas**](https://atlas.boreale.dev/?utm_source=github&utm_medium=readme) ·
 [**Lantern**](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme)
 
@@ -26,7 +26,7 @@ Boréale is a family of open-source apps for modded Nintendo Switch consoles, an
 | | Project | What it does | Status |
 |---|---|---|---|
 | 🛡️ | [**PlayGuard**](https://github.com/boreale-labs/PlayGuard) | Parental controls, right on the console: play-time limits, breaks, bedtime, activity, PIN. [Site](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
-| 📚 | [**PlayShelf**](https://github.com/boreale-labs/PlayShelf) | Your game library, on the console. [Site](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
+| 📚 | [**Pulka**](https://github.com/boreale-labs/Pulka) | Your game library, on the console. [Site](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
 
 ## 🧱 Libraries
 
