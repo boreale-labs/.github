@@ -1,0 +1,8 @@
+{
+  "name": "release-please-dry-run",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "release-please": "17.12.0"
+  }
+}

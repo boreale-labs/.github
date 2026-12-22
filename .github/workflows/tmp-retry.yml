@@ -1,0 +1,46 @@
+# One-off trial of the second try, removed before the merge.
+name: tmp-retry
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  retry:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        second: [ works, fails ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The real action, with a read-only token in place of the app's, and a
+      # second try that does nothing (skips the release and the pull request).
+      - env:
+          SECOND: ${{ matrix.second }}
+        run: |
+          python3 - <<'P'
+          import os, re
+          p = '.github/actions/release-please/action.yml'
+          s = open(p).read()
+          a = s.index("    - name: The release app's token"); b = s.index("    # GitHub's API now and then")
+          s = s[:a] + s[b:]
+          s = s.replace('steps.app-token.outputs.token', 'github.token').replace('sleep 60', 'sleep 2')
+          if os.environ['SECOND'] == 'works':
+              i = s.index('id: retry')
+              s = s[:i] + s[i:].replace('      with:\n', '      with:\n        skip-github-release: "true"\n        skip-github-pull-request: "true"\n', 1)
+          open(p, 'w').write(s)
+          P
+      - uses: ./.github/actions/release-please
+        id: release
+        continue-on-error: true
+        with:
+          client-id: none
+          private-key: none
+      - env:
+          OUTCOME: ${{ steps.release.outcome }}
+          SECOND: ${{ matrix.second }}
+        run: |
+          echo "second try $SECOND: action $OUTCOME"
+          [ "$SECOND/$OUTCOME" = works/success ] || [ "$SECOND/$OUTCOME" = fails/failure ]
