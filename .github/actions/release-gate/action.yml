@@ -1,0 +1,40 @@
+name: release-gate
+description: >-
+  Post the commit status release-ready on a pull request: success on an ordinary
+  one, pending on release-please's until it carries the release-ready label. As
+  a required check, it holds the release back until someone says so. For
+  pull_request events (opened, reopened, synchronize, labeled, unlabeled); needs
+  statuses: write.
+inputs:
+  own-check:
+    description: >-
+      "true" when the repository has a check of its own to run on a labelled
+      release pull request (its pins are tags...). The status then stays pending,
+      the output `check` says to run it, and a second call gives its result.
+    default: "false"
+  result:
+    description: On the second call, the check's outcome (steps.<id>.outcome).
+    default: ""
+  dry-run:
+    description: "\"true\" to say which status it would post, and post nothing."
+    default: "false"
+outputs:
+  check:
+    description: "\"true\" when the repository's own check is to be run."
+    value: ${{ steps.gate.outputs.check }}
+  state:
+    description: The status's state (success, pending or failure).
+    value: ${{ steps.gate.outputs.state }}
+runs:
+  using: composite
+  steps:
+    # What comes from the pull request (branch, labels) is read by jq from the
+    # event's file, never written into the script.
+    - id: gate
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        OWN_CHECK: ${{ inputs.own-check }}
+        RESULT: ${{ inputs.result }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: bash "$GITHUB_ACTION_PATH/gate.sh"

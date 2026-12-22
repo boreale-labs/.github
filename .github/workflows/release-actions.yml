@@ -1,0 +1,113 @@
+# Tests the shared release actions, then tries them without making a release:
+# release-please in dry run on repositories that use it, the gate and the
+# title check on this pull request.
+name: release-actions
+
+on:
+  pull_request:
+    types: [ opened, edited, synchronize, reopened ]
+    paths:
+      - .github/actions/pr-title/**
+      - .github/actions/release-gate/**
+      - .github/actions/release-please/**
+      - .github/workflows/release-actions.yml
+      - tests/**
+  push:
+    branches: [ main ]
+    paths:
+      - .github/actions/pr-title/**
+      - .github/actions/release-gate/**
+      - .github/actions/release-please/**
+      - .github/workflows/release-actions.yml
+      - tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-actions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover tests
+      # The dry run says nothing true if it runs another release-please than
+      # the action: the version is in the action's lock file, at its commit.
+      - name: The dry run has the action's release-please
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd .github/actions/release-please
+          sha=$(sed -n 's/.*release-please-action@\([0-9a-f]*\).*/\1/p' action.yml | head -n 1)
+          theirs=$(gh api "repos/googleapis/release-please-action/contents/package-lock.json?ref=$sha" \
+            -H 'Accept: application/vnd.github.raw+json' | jq -r '.packages["node_modules/release-please"].version')
+          ours=$(jq -r '.packages["node_modules/release-please"].version' dry-run/package-lock.json)
+          echo "action: $theirs, dry run: $ours"
+          [ "$theirs" = "$ours" ]
+
+  dry-run:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: [ boreale-labs/boreale-kit, boreale-labs/PlayGuard ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-please
+        id: release
+        with:
+          dry-run: "true"
+          repository: ${{ matrix.repository }}
+      - name: A dry run says no release was made
+        env:
+          CREATED: ${{ steps.release.outputs.release_created }}
+        run: '[ -z "$CREATED" ]'
+
+  no-app:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-please
+        id: release
+        continue-on-error: true
+      - name: Without the release app, it fails
+        env:
+          OUTCOME: ${{ steps.release.outcome }}
+        run: '[ "$OUTCOME" = failure ]'
+
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/pr-title
+      - uses: ./.github/actions/release-gate
+        id: gate
+        with:
+          dry-run: "true"
+      - name: An ordinary pull request passes the gate
+        env:
+          STATE: ${{ steps.gate.outputs.state }}
+        run: '[ "$STATE" = success ]'

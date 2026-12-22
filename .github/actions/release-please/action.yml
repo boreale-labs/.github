@@ -1,0 +1,135 @@
+name: release-please
+description: >-
+  Keep the release pull request up to date, and make the release once it is
+  merged, with the release app's token: a second try a minute after a failure,
+  a clear error when the app is missing, a warning when the changelog sections
+  are not the shared ones. With dry-run, only says what it would do.
+inputs:
+  client-id:
+    description: The release app's client ID (vars.RELEASE_APP_CLIENT_ID). Not needed with dry-run.
+    default: ""
+  private-key:
+    description: The release app's private key (secrets.RELEASE_APP_PRIVATE_KEY). Not needed with dry-run.
+    default: ""
+  config-file:
+    description: release-please's configuration.
+    default: release-please-config.json
+  manifest-file:
+    description: release-please's manifest.
+    default: .release-please-manifest.json
+  target-branch:
+    description: The branch to release from; the repository's default branch when empty.
+    default: ""
+  prerelease:
+    description: >-
+      "true" to mark a new release as a pre-release at once, until the caller
+      has attached its files and publishes it.
+    default: "false"
+  dry-run:
+    description: >-
+      "true" to write the pull request and the release it would make in the job's
+      summary, and change nothing. Reads with the job's own token
+      (contents and pull-requests: read), without the release app.
+    default: "false"
+  repository:
+    description: The repository to read (owner/name), with dry-run only.
+    default: ${{ github.repository }}
+outputs:
+  release_created:
+    description: "\"true\" when a release was made. Never set by a dry run."
+    value: ${{ steps.release.outputs.release_created || steps.retry.outputs.release_created }}
+  tag_name:
+    description: The new release's tag.
+    value: ${{ steps.release.outputs.tag_name || steps.retry.outputs.tag_name }}
+  pr:
+    description: The release pull request opened or updated, as JSON (number, headBranchName...).
+    value: ${{ steps.release.outputs.pr || steps.retry.outputs.pr }}
+runs:
+  using: composite
+  steps:
+    # The secret itself never reaches a shell, only whether it is there.
+    - name: Check the inputs
+      shell: bash
+      env:
+        DRY_RUN: ${{ inputs.dry-run }}
+        PRERELEASE: ${{ inputs.prerelease }}
+        CLIENT_ID: ${{ inputs.client-id }}
+        HAS_KEY: ${{ inputs.private-key != '' }}
+      run: bash "$GITHUB_ACTION_PATH/check-inputs.sh"
+    - name: Compare the changelog sections
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ inputs.dry-run == 'true' && inputs.repository || github.repository }}
+        BRANCH: ${{ inputs.target-branch }}
+        CONFIG_FILE: ${{ inputs.config-file }}
+      run: bash "$GITHUB_ACTION_PATH/check-sections.sh"
+
+    - name: Dry run
+      if: inputs.dry-run == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ inputs.repository }}
+        BRANCH: ${{ inputs.target-branch }}
+        CONFIG_FILE: ${{ inputs.config-file }}
+        MANIFEST_FILE: ${{ inputs.manifest-file }}
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH/dry-run" --ignore-scripts --no-audit --no-fund --silent
+        node "$GITHUB_ACTION_PATH/dry-run/dry-run.mjs"
+
+    # The app's token, not GITHUB_TOKEN: the app may create the vX.Y.Z tag, and
+    # its pushes to the release pull request start the required checks. Limited
+    # to this repository and to what release-please uses (issues: its labels).
+    - name: The release app's token
+      if: inputs.dry-run != 'true'
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        permission-contents: write
+        permission-pull-requests: write
+        permission-issues: write
+    # GitHub's API now and then answers with an error that is gone a minute
+    # later. release-please reads its state from GitHub, so the second try starts
+    # from where the first one stopped.
+    - name: release-please
+      if: inputs.dry-run != 'true'
+      id: release
+      continue-on-error: true
+      # The dry run uses the release-please version inside this one:
+      # change dry-run/package.json with it (the tests compare them).
+      uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      with:
+        token: ${{ steps.app-token.outputs.token }}
+        config-file: ${{ inputs.config-file }}
+        manifest-file: ${{ inputs.manifest-file }}
+        target-branch: ${{ inputs.target-branch }}
+    - name: Wait before the second try
+      if: steps.release.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning::release-please failed, second try in a minute"
+        sleep 60
+    - name: release-please, second try
+      if: steps.release.outcome == 'failure'
+      id: retry
+      uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      with:
+        token: ${{ steps.app-token.outputs.token }}
+        config-file: ${{ inputs.config-file }}
+        manifest-file: ${{ inputs.manifest-file }}
+        target-branch: ${{ inputs.target-branch }}
+    # Even when the second try failed: a release made just before the failure
+    # must not stay visible without its files.
+    - name: Mark the release as a pre-release
+      if: >-
+        ${{ !cancelled() && inputs.prerelease == 'true'
+        && (steps.release.outputs.release_created || steps.retry.outputs.release_created) == 'true' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ steps.release.outputs.tag_name || steps.retry.outputs.tag_name }}
+      run: gh release edit "$TAG" --prerelease
