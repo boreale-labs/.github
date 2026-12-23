@@ -1,66 +1,37 @@
 <div align="center">
 
-<img src="../branding/avatar.png" alt="Boréale" width="160">
-
-### Boréale — Homebrew for the long nights.
-
-**Nintendo&nbsp;Switch · homebrew · apps**
-
-[**boreale.dev**](https://boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**PlayGuard**](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**Pulka**](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**Atlas**](https://atlas.boreale.dev/?utm_source=github&utm_medium=readme) ·
-[**Lantern**](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/boreale-labs/.github/main/profile/readme/banner-light.webp">
+  <img src="https://raw.githubusercontent.com/boreale-labs/.github/main/profile/readme/banner-dark.webp" alt="Boréale: Nintendo Switch homebrew and libraries" width="760">
+</picture>
 
 </div>
 
----
+Homebrew for the Nintendo Switch, and the libraries, protocol and data behind it. Free and open source.
 
-Boréale is a family of open-source apps for modded Nintendo Switch consoles, and the libraries, protocol and integrations around them. The apps share one look, one link to your network and one set of building blocks, so each one feels like the others.
+| Applications | | Status |
+|---|---|---|
+| [**PlayGuard**](https://github.com/boreale-labs/PlayGuard) | Nintendo Switch parental controls, set on the console. C++. [Site](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+| [**Pulka**](https://github.com/boreale-labs/Pulka) | Client for a self-hosted game library, on the Switch. C++. [Site](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
+| [**Boréale for Home Assistant**](https://github.com/boreale-labs/boreale-ha) | Home Assistant integration: the console's state and limits over MQTT. Python. [Site](https://ha.boreale.dev/?utm_source=github&utm_medium=readme) | ![early preview](https://img.shields.io/badge/status-early%20preview-33BBFF) |
+| [**Lantern Bridge**](https://github.com/boreale-labs/lantern-bridge) | Serves folders, Ownfoil, AeroFoil, RomM or a Tinfoil shop over Lantern. Python, Docker. [Site](https://bridge.lantern.boreale.dev/?utm_source=github&utm_medium=readme) | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
 
-> [!WARNING]
-> The Switch apps need **custom firmware (Atmosphère)**. Use them at your own risk. Boréale is not affiliated with or endorsed by Nintendo.
+| Libraries, protocol and data | | Status |
+|---|---|---|
+| [**Aurore**](https://github.com/boreale-labs/Aurore) | C++23 UI library for consoles, phones, desktops and the browser, from borealis. [Site](https://aurore.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+| [**boreale-kit**](https://github.com/boreale-labs/boreale-kit) | Screens and flows shared by PlayGuard and Pulka. C++23. | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+| [**boreale-link**](https://github.com/boreale-labs/boreale-link) | MQTT 5.0 / 3.1.1 and TLS for Switch homebrew, without allocation. C. | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+| [**Lantern**](https://github.com/boreale-labs/lantern) | Open protocol between game library servers and their clients. REST, JSON. [Site](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme) | ![draft](https://img.shields.io/badge/status-draft-8A5CFF) |
+| [**lantern-sdk**](https://github.com/boreale-labs/lantern-sdk) | Client and server libraries for Lantern, in eight languages. [Site](https://sdk.lantern.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+| [**Atlas**](https://github.com/boreale-labs/Atlas) | Open data on games per platform, as JSON files, with an explorer. [Site](https://atlas.boreale.dev/?utm_source=github&utm_medium=readme) | ![early preview](https://img.shields.io/badge/status-early%20preview-33BBFF) |
 
-## 🎮 Apps
+> [!NOTE]
+> The Switch apps need a console with custom firmware (Atmosphère), at your own risk. [PlayGuard](https://guard.boreale.dev/simulator/?utm_source=github&utm_medium=readme) and [Pulka](https://shelf.boreale.dev/simulator/?utm_source=github&utm_medium=readme) have a simulator that runs in a browser. None of the projects supports a service that distributes games without the rights to do so.
 
-| | Project | What it does | Status |
-|---|---|---|---|
-| 🛡️ | [**PlayGuard**](https://github.com/boreale-labs/PlayGuard) | Parental controls, right on the console: play-time limits, breaks, bedtime, activity, PIN. [Site](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
-| 📚 | [**Pulka**](https://github.com/boreale-labs/Pulka) | Your game library, on the console. [Site](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme) | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
+## Contributing
 
-## 🧱 Libraries
+Questions, bugs and ideas go to the issues of the project concerned; each repository has its own `CONTRIBUTING.md`. For a security problem, use the repository's private security advisories.
 
-| | Project | What it does | Status |
-|---|---|---|---|
-| 🌅 | [**Aurore**](https://github.com/boreale-labs/Aurore) | A Switch-like interface for your app, on every screen. [Site](https://aurore.boreale.dev/?utm_source=github&utm_medium=readme) | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
-| 🔗 | [**boreale-link**](https://github.com/boreale-labs/boreale-link) | The shared link for Boréale homebrews: MQTT and TLS. | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
-| 🧰 | [**boreale-kit**](https://github.com/boreale-labs/boreale-kit) | The C++23 kit shared by Boréale apps. | ![released](https://img.shields.io/badge/status-released-2EE6C0) |
+The sites are written in the consoles' fifteen languages, from [**boreale**](https://github.com/boreale-labs/boreale) and [**boreale-site**](https://github.com/boreale-labs/boreale-site). [How the projects are made](https://boreale.dev/how/?utm_source=github&utm_medium=readme) · [Support them](https://boreale.dev/support/?utm_source=github&utm_medium=readme)
 
-## 🏠 Integrations and data
-
-| | Project | What it does | Status |
-|---|---|---|---|
-| 🏡 | [**boreale-ha**](https://github.com/boreale-labs/boreale-ha) | Your Switch homebrews, at home: the Home Assistant integration. [Site](https://ha.boreale.dev/?utm_source=github&utm_medium=readme) | ![early preview](https://img.shields.io/badge/status-early%20preview-33BBFF) |
-| 🗺️ | [**Atlas**](https://github.com/boreale-labs/Atlas) | A map of every game, on every platform. [Site](https://atlas.boreale.dev/?utm_source=github&utm_medium=readme) | ![early preview](https://img.shields.io/badge/status-early%20preview-33BBFF) |
-
-## 🏮 Lantern
-
-An open protocol for game library servers, with its bridge and its libraries. [Site](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme)
-
-| | Project | What it does | Status |
-|---|---|---|---|
-| 📜 | [**Lantern**](https://github.com/boreale-labs/lantern) | The protocol specification. | ![draft](https://img.shields.io/badge/status-draft-8A5CFF) |
-| 🌉 | [**lantern-bridge**](https://github.com/boreale-labs/lantern-bridge) | Present your game libraries to Lantern (Ownfoil, AeroFoil, Tinfoil). | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
-| 📦 | [**lantern-sdk**](https://github.com/boreale-labs/lantern-sdk) | Client and server libraries for Lantern. | ![coming soon](https://img.shields.io/badge/status-coming%20soon-A9B6CC) |
-
-## 🌐 Sites
-
-[**boreale.dev**](https://boreale.dev/?utm_source=github&utm_medium=readme) is the home of the brand, with one site per product in 15 languages. The shared site code lives in [**boreale-site**](https://github.com/boreale-labs/boreale-site), and the brand pages in [**boreale**](https://github.com/boreale-labs/boreale).
-
-## 🤝 Contributing
-
-Questions, bugs and ideas go to the issues of the project concerned; each repository has its own `CONTRIBUTING.md`. For a security problem, use the private security advisories of the repository.
-
-## 📜 License
-
-Each project carries its own license, stated in its repository.
+<sub>Each project carries its own license. Not affiliated with or endorsed by Nintendo. Nintendo Switch is a trademark of Nintendo.</sub>
