@@ -10,6 +10,6 @@ The nine repositories with a website use their site's own share image in English
 | boreale, boreale-site | `boreale.jpg`, `boreale-site.jpg` |
 | boreale-kit, boreale-link, boreale-ha | `boreale-kit.jpg`, `boreale-link.jpg`, `boreale-ha.jpg` |
 | lantern, lantern-bridge, lantern-sdk | `lantern.jpg`, `lantern-bridge.jpg`, `lantern-sdk.jpg` |
-| Sillage | `Sillage.jpg` |
+| Sillage, Bivouac | `Sillage.jpg`, `Bivouac.jpg` |
 | glfw, nanovg, stb, libromfs (forks) | `glfw.jpg`, `nanovg.jpg`, `stb.jpg`, `libromfs.jpg` |
 | .github | `dot-github.jpg` |
