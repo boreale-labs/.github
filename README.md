@@ -19,6 +19,14 @@ Organization-wide files for boreale-labs. The public profile is in [profile/READ
 
 Three actions for the repositories released by [release-please](https://github.com/googleapis/release-please), pinned to a commit like the one above. None of them checks out or runs anything of a pull request. Each repository keeps its own workflows, so its required checks keep their names.
 
+Releases are [immutable](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases): once published, a release takes no other file and its tag does not move. A repository that attaches files to its releases therefore publishes them through a draft:
+
+1. `"draft": true` and `"force-tag-creation": true` in `release-please-config.json` (the tag exists at once, so the build and the next changelog find it);
+2. the files attached to the draft, and only then `gh release edit "$TAG" --draft=false --latest`;
+3. immutable releases turned on in the repository's settings.
+
+A workflow that starts on `release: published` does not see a draft: call it from the release workflow instead. `gh release create` with the files on its command line is safe as it is.
+
 - [`release-please`](.github/actions/release-please/action.yml): keeps the release pull request up to date and makes the release once it is merged, with the release app's token limited to contents, pull requests and issues of the repository. It tries again a minute after a failure, stops with an error when the app is missing, and with `prerelease: "true"` marks a new release as a pre-release until the caller has attached its files. Outputs: `release_created`, `tag_name`, `pr`.
 
   ```yaml
