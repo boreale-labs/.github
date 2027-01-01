@@ -3,7 +3,7 @@
 # (Aurore, glfw, lantern-sdk, lantern-bridge). Every 6 hours a two-minute job
 # asks for a macOS runner. While there is none, the run waits in the queue and
 # the next one replaces it (concurrency below), ending cancelled. The first run
-# that gets a machine after a run that did not succeed fails on purpose, so
+# that gets a machine after a cancelled run fails on purpose, so
 # that GitHub sends its failed-run notification: that mail is the signal to
 # set MACOS_CI to `on` as an organisation variable.
 # Delete this file once the macOS jobs are back for good.
@@ -44,7 +44,8 @@ jobs:
           previous=$(gh api "repos/$REPO/actions/workflows/macos-runners-watch.yml/runs?status=completed&per_page=10" \
             --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | .[0].conclusion // \"none\"")
           echo "previous run: $previous"
-          if [ "$previous" = success ]; then
+          # A failed run is this announcement: it is not repeated.
+          if [ "$previous" = success ] || [ "$previous" = failure ]; then
             echo "The macOS runners were already back at the last run."
             exit 0
           fi
