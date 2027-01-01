@@ -1,0 +1,25 @@
+# The actions are pinned to a commit, with the version in a comment, which Dependabot keeps in step.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [ /, "/.github/actions/*" ]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The release-please dry run
+  - package-ecosystem: npm
+    directory: /.github/actions/release-please/dry-run
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "build"
+      include: scope
+    groups:
+      dry-run:
+        patterns: ["*"]
